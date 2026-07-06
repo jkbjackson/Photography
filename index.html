@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fieldbook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Newsreader:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --paper: #EAE3D0;
+  --paper-deep: #DED2B4;
+  --paper-card: #F2ECDC;
+  --ink: #2B2E22;
+  --ink-soft: #565B47;
+  --ink-faint: #8A8A72;
+  --moss: #4F6449;
+  --moss-deep: #3A4B36;
+  --ochre: #A0703A;
+  --sky: #5E7C8A;
+  --line: #C9BC9B;
+  --shadow: rgba(43,46,34,0.14);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(94,124,138,0.08), transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(160,112,58,0.08), transparent 45%);
+  color: var(--ink);
+  font-family: 'Newsreader', serif;
+  min-height: 100vh;
+}
+
+.wrap{ max-width: 920px; margin: 0 auto; padding: 28px 20px 80px; }
+
+/* ---------- Header ---------- */
+header{
+  position: relative;
+  padding: 34px 26px 26px;
+  margin-bottom: 22px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper-card);
+  overflow: hidden;
+}
+.contour-bg{
+  position:absolute; inset:0; opacity:0.35; pointer-events:none;
+}
+.header-inner{ position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:14px;}
+.brand-eyebrow{
+  font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.16em;
+  text-transform:uppercase; color: var(--sky); margin:0 0 6px;
+}
+h1{
+  font-family:'Fraunces', serif; font-weight:600; font-size: clamp(32px,5vw,46px);
+  margin:0; letter-spacing:-0.01em; color: var(--moss-deep);
+  font-variation-settings: "opsz" 90;
+}
+.tagline{ font-style: italic; color: var(--ink-soft); font-size:15px; margin:6px 0 0;}
+.stats{ font-family:'IBM Plex Mono', monospace; font-size:12px; color: var(--ink-soft); text-align:right; line-height:1.7;}
+.stats b{ color: var(--moss-deep); }
+
+/* ---------- Tabs ---------- */
+nav.tabs{ display:flex; gap:6px; margin-bottom:22px; border-bottom:1px solid var(--line); }
+.tab-btn{
+  font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.06em;
+  text-transform:uppercase; background:none; border:none; cursor:pointer;
+  padding:10px 4px; margin-right:22px; color: var(--ink-faint);
+  border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease;
+}
+.tab-btn.active{ color: var(--moss-deep); border-bottom-color: var(--ochre); }
+.tab-btn:hover{ color: var(--moss-deep); }
+.tab-spacer{ flex:1; }
+.new-entry-btn{
+  font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.04em;
+  background: var(--moss-deep); color: var(--paper-card); border:none; border-radius:3px;
+  padding:8px 14px; cursor:pointer; align-self:center; margin-bottom:8px; transition: background .15s ease;
+}
+.new-entry-btn:hover{ background: var(--moss); }
+
+/* ---------- Journal entries ---------- */
+.entry{
+  background: var(--paper-card); border:1px solid var(--line); border-radius:4px;
+  margin-bottom:18px; overflow:hidden; box-shadow: 0 1px 0 var(--shadow);
+}
+.entry-head{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:16px 18px 0;
+}
+.entry-date{
+  font-family:'IBM Plex Mono', monospace; font-size:11px; color: var(--sky); letter-spacing:0.06em;
+}
+.entry-title{ font-family:'Fraunces', serif; font-weight:600; font-size:21px; margin:2px 0 0; color:var(--ink);}
+.entry-location{ font-size:13px; color: var(--ink-faint); font-style:italic; margin-top:2px;}
+.entry-body{ display:flex; gap:16px; padding:14px 18px 18px; flex-wrap:wrap; }
+.entry-image{
+  width:220px; height:160px; border-radius:3px; flex-shrink:0; overflow:hidden;
+  background: linear-gradient(160deg,#7C9788,#5E7C8A 55%,#3A4B36);
+  display:flex; align-items:center; justify-content:center; position:relative;
+  border:1px solid var(--line);
+}
+.entry-image img{ width:100%; height:100%; object-fit:cover; display:block; }
+.entry-image .placeholder-note{
+  color: rgba(255,255,255,0.75); font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+  text-align:center; padding:0 14px; letter-spacing:0.03em;
+}
+.entry-main{ flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px; }
+.exif-strip{
+  display:flex; flex-wrap:wrap; gap:6px 14px; font-family:'IBM Plex Mono', monospace;
+  font-size:11.5px; color: var(--moss-deep); background: rgba(79,100,73,0.08);
+  border:1px solid var(--line); border-radius:3px; padding:8px 12px;
+}
+.exif-strip span b{ color: var(--ink-faint); font-weight:500; margin-right:3px; }
+.entry-notes{ font-size:14.5px; line-height:1.55; color: var(--ink); }
+.entry-notes .label, .entry-learned .label{
+  font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase;
+  letter-spacing:0.1em; color: var(--ochre); display:block; margin-bottom:3px;
+}
+.entry-learned{ font-size:14px; color: var(--ink-soft); line-height:1.5; }
+.entry-footer{
+  display:flex; align-items:center; justify-content:space-between; margin-top:4px;
+}
+.entry-actions{ display:flex; gap:10px; align-items:center; }
+.icon-btn{
+  background:none; border:none; cursor:pointer; color: var(--ink-faint);
+  font-family:'IBM Plex Mono', monospace; font-size:11px; padding:2px 4px;
+}
+.icon-btn:hover{ color: var(--ochre); }
+
+/* ---------- Aperture toggle (signature element) ---------- */
+.aperture-toggle{ display:flex; align-items:center; gap:8px; cursor:pointer; background:none; border:none; padding:0; }
+.aperture-toggle svg{ width:34px; height:34px; display:block; }
+.aperture-toggle .blade{
+  transform-box: fill-box; transform-origin: center;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+  fill: var(--ink-faint);
+}
+.aperture-toggle.open .blade{ fill: var(--ochre); }
+.aperture-label{
+  font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.05em;
+  color: var(--ink-faint); text-transform:uppercase;
+}
+.aperture-toggle.open .aperture-label{ color: var(--ochre); }
+
+/* ---------- Gallery ---------- */
+.gallery-grid{
+  display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:16px;
+}
+.gallery-card{
+  border:1px solid var(--line); border-radius:4px; overflow:hidden; background: var(--paper-card);
+  cursor:pointer; transition: transform .15s ease, box-shadow .15s ease;
+}
+.gallery-card:hover{ transform: translateY(-2px); box-shadow: 0 6px 14px var(--shadow); }
+.gallery-card .g-image{
+  height:170px; background: linear-gradient(160deg,#7C9788,#5E7C8A 55%,#3A4B36);
+  position:relative;
+}
+.gallery-card .g-image img{ width:100%; height:100%; object-fit:cover; display:block; }
+.gallery-card .g-caption{ padding:10px 12px 12px; }
+.gallery-card .g-title{ font-family:'Fraunces', serif; font-weight:600; font-size:15.5px; margin:0 0 2px; }
+.gallery-card .g-loc{ font-size:12px; color: var(--ink-faint); font-style:italic; }
+
+/* ---------- Empty states ---------- */
+.empty{
+  border:1px dashed var(--line); border-radius:4px; padding:46px 24px; text-align:center;
+  color: var(--ink-soft); font-style: italic;
+}
+.empty b{ font-style:normal; font-family:'IBM Plex Mono', monospace; font-size:12px; color: var(--moss-deep); display:block; margin-bottom:8px; letter-spacing:0.04em;}
+
+/* ---------- Modal ---------- */
+.modal-overlay{
+  position:fixed; inset:0; background: rgba(43,46,34,0.45); display:none;
+  align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; z-index:50;
+}
+.modal-overlay.show{ display:flex; }
+.modal{
+  background: var(--paper-card); border:1px solid var(--line); border-radius:5px;
+  max-width:560px; width:100%; padding:26px 26px 22px; box-shadow: 0 12px 34px rgba(0,0,0,0.25);
+}
+.modal h2{ font-family:'Fraunces', serif; font-size:22px; margin:0 0 16px; color: var(--moss-deep); }
+.field-row{ display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+.field{ flex:1; min-width:130px; display:flex; flex-direction:column; gap:4px; }
+.field label{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color: var(--ink-faint); }
+.field input, .field textarea{
+  font-family:'Newsreader', serif; font-size:14px; padding:8px 10px; border:1px solid var(--line);
+  border-radius:3px; background: var(--paper); color: var(--ink); resize:vertical;
+}
+.field input:focus, .field textarea:focus{ outline:2px solid var(--sky); outline-offset:1px; }
+.field.mono input{ font-family:'IBM Plex Mono', monospace; font-size:13px; }
+.modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+.btn{
+  font-family:'IBM Plex Mono', monospace; font-size:12px; padding:9px 16px; border-radius:3px;
+  cursor:pointer; border:1px solid var(--line); background:none; color: var(--ink-soft);
+}
+.btn.primary{ background: var(--moss-deep); color: var(--paper-card); border-color: var(--moss-deep); }
+.btn.primary:hover{ background: var(--moss); }
+.btn.danger{ color:#9C4A3B; border-color:#9C4A3B; }
+
+@media (max-width: 520px){
+  .entry-body{ flex-direction:column; }
+  .entry-image{ width:100%; }
+  .stats{ text-align:left; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="contour-bg" viewBox="0 0 900 200" preserveAspectRatio="none">
+      <path d="M0,150 C150,100 300,180 450,120 C600,60 750,140 900,90" fill="none" stroke="#4F6449" stroke-width="1.5"/>
+      <path d="M0,170 C150,125 300,195 450,145 C600,90 750,160 900,115" fill="none" stroke="#5E7C8A" stroke-width="1.5"/>
+      <path d="M0,190 C150,150 300,210 450,170 C600,120 750,180 900,140" fill="none" stroke="#A0703A" stroke-width="1.2"/>
+    </svg>
+    <div class="header-inner">
+      <div>
+        <p class="brand-eyebrow">Landscape &amp; Nature — Learning Log</p>
+        <h1>Fieldbook</h1>
+        <p class="tagline">Every frame, and what it taught me.</p>
+      </div>
+      <div class="stats" id="statsBox"></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="journal">Journal</button>
+    <button class="tab-btn" data-tab="gallery">Gallery</button>
+    <div class="tab-spacer"></div>
+    <button class="icon-btn" id="exportBtn" style="margin-right:10px;">export backup</button>
+    <button class="icon-btn" id="importBtn" style="margin-right:10px;">import backup</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none;">
+    <button class="new-entry-btn" id="newEntryBtn">+ Log a frame</button>
+  </nav>
+
+  <div id="journalView"></div>
+  <div id="galleryView" style="display:none;"></div>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">Log a frame</h2>
+    <input type="hidden" id="editId">
+    <div class="field-row">
+      <div class="field"><label>Title</label><input id="f_title" placeholder="Ridge line at dusk"></div>
+      <div class="field"><label>Date</label><input id="f_date" type="date"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Location</label><input id="f_location" placeholder="Where was this?"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Image URL (optional)</label><input id="f_image" placeholder="https://..."></div>
+    </div>
+    <div class="field-row">
+      <div class="field mono"><label>Aperture</label><input id="f_aperture" placeholder="f/8"></div>
+      <div class="field mono"><label>Shutter</label><input id="f_shutter" placeholder="1/125s"></div>
+      <div class="field mono"><label>ISO</label><input id="f_iso" placeholder="200"></div>
+      <div class="field mono"><label>Focal length</label><input id="f_focal" placeholder="24mm"></div>
+    </div>
+    <div class="field-row">
+      <div class="field mono"><label>Lens</label><input id="f_lens" placeholder="Kit 18-55mm"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Notes</label><textarea id="f_notes" rows="2" placeholder="What were you going for?"></textarea></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>What I learned</label><textarea id="f_learned" rows="2" placeholder="What would you do differently next time?"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn danger" id="deleteBtn" style="display:none;">Delete</button>
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="saveBtn">Save entry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let entries = [];
+let currentTab = 'journal';
+
+function apertureSVG(open){
+  const blades = [];
+  for(let i=0;i<6;i++){
+    const rot = i*60;
+    blades.push(`<polygon class="blade" points="50,50 88,40 88,60" transform="rotate(${rot} 50 50) ${open ? 'translate(4,0)' : ''} rotate(${open? -14:0} 50 50)"/>`);
+  }
+  return `<svg viewBox="0 0 100 100">${blades.join('')}<circle cx="50" cy="50" r="${open?14:6}" fill="none"/></svg>`;
+}
+
+function fmtDate(d){
+  if(!d) return 'undated';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+}
+
+function escapeHTML(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderStats(){
+  const total = entries.length;
+  const promoted = entries.filter(e=>e.promoted).length;
+  document.getElementById('statsBox').innerHTML =
+    `<b>${total}</b> frame${total===1?'':'s'} logged<br><b>${promoted}</b> in portfolio`;
+}
+
+function imageBlock(e, small){
+  if(e.image){
+    return `<img src="${escapeHTML(e.image)}" alt="${escapeHTML(e.title)}" onerror="this.parentElement.innerHTML='<div class=&quot;placeholder-note&quot;>Image did not load — check the URL</div>'">`;
+  }
+  return `<div class="placeholder-note">No image yet<br>— add a URL when editing this entry</div>`;
+}
+
+function renderJournal(){
+  const el = document.getElementById('journalView');
+  if(entries.length === 0){
+    el.innerHTML = `<div class="empty"><b>Your fieldbook is empty</b>Log your first frame to start the record.</div>`;
+    return;
+  }
+  const sorted = [...entries].sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  el.innerHTML = sorted.map(e => `
+    <div class="entry">
+      <div class="entry-head">
+        <div>
+          <div class="entry-date">${fmtDate(e.date)}</div>
+          <div class="entry-title">${escapeHTML(e.title)||'Untitled frame'}</div>
+          ${e.location ? `<div class="entry-location">${escapeHTML(e.location)}</div>` : ''}
+        </div>
+      </div>
+      <div class="entry-body">
+        <div class="entry-image">${imageBlock(e)}</div>
+        <div class="entry-main">
+          <div class="exif-strip">
+            ${e.aperture ? `<span><b>Aperture</b>${escapeHTML(e.aperture)}</span>`:''}
+            ${e.shutter ? `<span><b>Shutter</b>${escapeHTML(e.shutter)}</span>`:''}
+            ${e.iso ? `<span><b>ISO</b>${escapeHTML(e.iso)}</span>`:''}
+            ${e.focal ? `<span><b>Focal</b>${escapeHTML(e.focal)}</span>`:''}
+            ${e.lens ? `<span><b>Lens</b>${escapeHTML(e.lens)}</span>`:''}
+            ${(!e.aperture&&!e.shutter&&!e.iso&&!e.focal&&!e.lens) ? `<span style="color:var(--ink-faint)">No settings logged</span>`:''}
+          </div>
+          ${e.notes ? `<div class="entry-notes"><span class="label">Notes</span>${escapeHTML(e.notes)}</div>` : ''}
+          ${e.learned ? `<div class="entry-learned"><span class="label">What I learned</span>${escapeHTML(e.learned)}</div>` : ''}
+          <div class="entry-footer">
+            <button class="aperture-toggle ${e.promoted?'open':''}" data-id="${e.id}" title="${e.promoted?'Promoted to portfolio — click to remove':'Click to promote to portfolio'}">
+              ${apertureSVG(e.promoted)}
+              <span class="aperture-label">${e.promoted ? 'In portfolio' : 'Promote'}</span>
+            </button>
+            <div class="entry-actions">
+              <button class="icon-btn" data-edit="${e.id}">edit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.aperture-toggle').forEach(btn=>{
+    btn.addEventListener('click', ()=> togglePromote(btn.dataset.id));
+  });
+  el.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=> openModal(btn.dataset.edit));
+  });
+}
+
+function renderGallery(){
+  const el = document.getElementById('galleryView');
+  const promoted = entries.filter(e=>e.promoted).sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+  if(promoted.length === 0){
+    el.innerHTML = `<div class="empty"><b>Nothing promoted yet</b>Open an entry in your Journal and click the aperture icon to add it here.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="gallery-grid">${promoted.map(e=>`
+    <div class="gallery-card" data-edit="${e.id}">
+      <div class="g-image">${imageBlock(e)}</div>
+      <div class="g-caption">
+        <div class="g-title">${escapeHTML(e.title)||'Untitled frame'}</div>
+        ${e.location ? `<div class="g-loc">${escapeHTML(e.location)}</div>` : ''}
+      </div>
+    </div>
+  `).join('')}</div>`;
+  el.querySelectorAll('[data-edit]').forEach(card=>{
+    card.addEventListener('click', ()=> openModal(card.dataset.edit));
+  });
+}
+
+function renderAll(){
+  renderStats();
+  renderJournal();
+  renderGallery();
+}
+
+async function persist(){
+  try{
+    localStorage.setItem('fieldbook_entries', JSON.stringify(entries));
+  }catch(err){ console.error('Save failed', err); alert('Could not save — your browser storage may be full or disabled.'); }
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(entries, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fieldbook-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(file){
+  const reader = new FileReader();
+  reader.onload = async (ev)=>{
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      if(!Array.isArray(parsed)) throw new Error('not an array');
+      const proceed = confirm(`This backup has ${parsed.length} entries. Import will replace your current ${entries.length} entries. Continue?`);
+      if(!proceed) return;
+      entries = parsed;
+      await persist();
+      renderAll();
+      alert('Backup imported successfully.');
+    }catch(err){
+      alert('Could not read that file — make sure it\'s a Fieldbook backup JSON file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function togglePromote(id){
+  const e = entries.find(x=>x.id===id);
+  if(!e) return;
+  e.promoted = !e.promoted;
+  await persist();
+  renderAll();
+}
+
+function openModal(id){
+  const overlay = document.getElementById('modalOverlay');
+  document.getElementById('deleteBtn').style.display = id ? 'inline-block' : 'none';
+  document.getElementById('modalTitle').textContent = id ? 'Edit entry' : 'Log a frame';
+  document.getElementById('editId').value = id || '';
+  const e = id ? entries.find(x=>x.id===id) : null;
+  document.getElementById('f_title').value = e?.title || '';
+  document.getElementById('f_date').value = e?.date || new Date().toISOString().slice(0,10);
+  document.getElementById('f_location').value = e?.location || '';
+  document.getElementById('f_image').value = e?.image || '';
+  document.getElementById('f_aperture').value = e?.aperture || '';
+  document.getElementById('f_shutter').value = e?.shutter || '';
+  document.getElementById('f_iso').value = e?.iso || '';
+  document.getElementById('f_focal').value = e?.focal || '';
+  document.getElementById('f_lens').value = e?.lens || '';
+  document.getElementById('f_notes').value = e?.notes || '';
+  document.getElementById('f_learned').value = e?.learned || '';
+  overlay.classList.add('show');
+}
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('show'); }
+
+async function saveEntry(){
+  const id = document.getElementById('editId').value;
+  const data = {
+    title: document.getElementById('f_title').value.trim(),
+    date: document.getElementById('f_date').value,
+    location: document.getElementById('f_location').value.trim(),
+    image: document.getElementById('f_image').value.trim(),
+    aperture: document.getElementById('f_aperture').value.trim(),
+    shutter: document.getElementById('f_shutter').value.trim(),
+    iso: document.getElementById('f_iso').value.trim(),
+    focal: document.getElementById('f_focal').value.trim(),
+    lens: document.getElementById('f_lens').value.trim(),
+    notes: document.getElementById('f_notes').value.trim(),
+    learned: document.getElementById('f_learned').value.trim(),
+  };
+  if(id){
+    const e = entries.find(x=>x.id===id);
+    Object.assign(e, data);
+  }else{
+    entries.push({ id: 'e_'+Date.now(), promoted:false, ...data });
+  }
+  await persist();
+  closeModal();
+  renderAll();
+}
+
+async function deleteEntry(){
+  const id = document.getElementById('editId').value;
+  entries = entries.filter(e=>e.id!==id);
+  await persist();
+  closeModal();
+  renderAll();
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b.dataset.tab===tab));
+  document.getElementById('journalView').style.display = tab==='journal' ? 'block':'none';
+  document.getElementById('galleryView').style.display = tab==='gallery' ? 'block':'none';
+}
+
+document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=> switchTab(b.dataset.tab)));
+document.getElementById('newEntryBtn').addEventListener('click', ()=> openModal(null));
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('saveBtn').addEventListener('click', saveEntry);
+document.getElementById('deleteBtn').addEventListener('click', deleteEntry);
+document.getElementById('modalOverlay').addEventListener('click', (ev)=>{ if(ev.target.id==='modalOverlay') closeModal(); });
+document.getElementById('exportBtn').addEventListener('click', exportBackup);
+document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (ev)=>{
+  if(ev.target.files[0]) importBackup(ev.target.files[0]);
+  ev.target.value = '';
+});
+
+const demoEntries = [
+  {
+    id:'demo1', promoted:true,
+    title:'First real sunrise attempt', date:'2026-04-12', location:'Overlook trail, mile 2',
+    image:'',
+    aperture:'f/11', shutter:'1/60s', iso:'100', focal:'24mm', lens:'Kit 18-55mm',
+    notes:'Wanted the fog sitting in the valley. Got up at 5am and nearly froze.',
+    learned:'f/11 kept everything sharp front to back, but I underexposed the foreground — should have bracketed or used a grad filter.'
+  },
+  {
+    id:'demo2', promoted:false,
+    title:'Creek in the afternoon', date:'2026-05-03', location:'Backyard creek',
+    image:'',
+    aperture:'f/4', shutter:'1/8s', iso:'100', focal:'35mm', lens:'Kit 18-55mm',
+    notes:'Practicing slow shutter for water motion, handheld (mistake).',
+    learned:'Handholding at 1/8s was too slow — visible blur from camera shake, not just the water. Need a tripod for anything under 1/30s.'
+  }
+];
+
+(async function init(){
+  try{
+    const raw = localStorage.getItem('fieldbook_entries');
+    entries = raw ? JSON.parse(raw) : null;
+  }catch(err){
+    entries = null;
+  }
+  if(entries === null){
+    entries = demoEntries;
+    await persist();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
